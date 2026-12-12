@@ -12,9 +12,17 @@
         "terrain": "lowland"
       },
       "anatomy": {
-        "system": "circulatory",
-        "organ_role": "brain",
-        "function": "capital_coordination"
+        "system": "brain",
+        "organ_role": "cerebrum",
+        "function": "capital_coordination",
+        "substructures": {
+          "the_city": "cerebrum — deliberative finance, deals, strategy",
+          "bank_of_england": "hypothalamus — reserve rules, homeostasis, lender of last resort",
+          "tfl_and_utilities": "brainstem — autonomic ops that never pause for thought",
+          "lse_markets": "pituitary — price signals broadcast that reorganize the whole body",
+          "met_police_resilience": "amygdala — threat fast path, evac and cordon in minutes",
+          "national_archives": "hippocampus — ledgers, records, what the body learned"
+        }
       },
       "roles": ["capital", "finance", "port"],
       "needs": ["food", "metals", "propellant_feedstock"],
@@ -57,6 +65,46 @@
       "roles": ["finance", "port"],
       "needs": ["food", "labor", "goods"],
       "priority": 1
+    },
+    {
+      "id": "houston",
+      "kind": "settlement",
+      "features": {
+        "coastal": true,
+        "landform": "gulf_plain",
+        "water_adjacent": true,
+        "lat_deg": 29.8,
+        "terrain": "lowland"
+      },
+      "anatomy": {
+        "system": "respiratory",
+        "organ_role": "lungs",
+        "function": "energy_exchange"
+      },
+      "roles": ["energy", "space_ops", "petrochem"],
+      "needs": ["capital", "labor", "feedstock"],
+      "note": "energy capital + mission control — the lungs breathe power in, feedstock out",
+      "priority": 2
+    },
+    {
+      "id": "cheyenne_mountain",
+      "kind": "installation",
+      "features": {
+        "coastal": false,
+        "landform": "mountain",
+        "water_adjacent": false,
+        "lat_deg": 38.7,
+        "terrain": "highland"
+      },
+      "anatomy": {
+        "system": "lymphatic",
+        "organ_role": "tonsils",
+        "function": "early_warning_surveillance"
+      },
+      "roles": ["surveillance", "early_warning", "hardened_ops"],
+      "needs": ["capital", "power", "crew"],
+      "note": "sentinel tissue at the airway — sees threats before the body feels them",
+      "priority": 2
     }
   ],
   "edges": [
@@ -70,6 +118,36 @@
       "to": "new_york",
       "flows": [{ "t": 1940, "commodity": "capital", "volume": 1.0 }],
       "note": "capital de-risked across the Atlantic ahead of invasion threat — the resilience pattern we replay planet-scale"
+    },
+    {
+      "from": "london",
+      "to": "houston",
+      "flows": [{ "t": 2020, "commodity": "capital", "volume": 0.6 }],
+      "note": "artery — the brain funds the lungs; capital perfuses respiratory capacity"
+    },
+    {
+      "from": "london",
+      "to": "cheyenne_mountain",
+      "flows": [{ "t": 1958, "commodity": "capital", "volume": 0.15 }],
+      "note": "lymphatic funding — ~10% of the body's budget goes to immune/sentinel tissue, matching the lymph share of body fluid"
+    },
+    {
+      "from": "london",
+      "to": "portsmouth",
+      "flows": [{ "t": 1800, "commodity": "capital", "volume": 0.4 }],
+      "note": "artery — the brain maintains its valve; ports are where circulation meets the outside"
+    },
+    {
+      "from": "houston",
+      "to": "london",
+      "flows": [{ "t": 2020, "commodity": "energy", "volume": 0.5 }],
+      "note": "venous return — the lungs send oxygen-rich flow back to the brain"
+    },
+    {
+      "from": "cheyenne_mountain",
+      "to": "london",
+      "flows": [{ "t": 1958, "commodity": "intelligence", "volume": 0.05 }],
+      "note": "lymph drainage — sentinel tissue returns filtered threat data to the brain"
     }
   ]
 }
