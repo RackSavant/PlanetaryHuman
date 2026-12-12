@@ -70,6 +70,24 @@ re-instantiate humanity's anatomy off-world.
 | Lymphatic | FDIR, repair, immunity | `step_site()` autonomy layer |
 | Organs | Cities/sites | Named analog sites |
 
+The brain is layered by timescale (see `graph/anatomy_map.json`):
+
+| Brain organ | Biology | Sim expression |
+|---|---|---|
+| Cerebrum | deliberation, planning | `swarm/planner.py` — Claude workflow, light-delay timescale |
+| Cerebellum | fine motor coordination | `flight_sw/*.py` `step()` controllers — 1 Hz corrections |
+| Brainstem | autonomic reflexes | deterministic 1s control loop + ingestor daemon |
+| Hypothalamus | homeostasis | `set_policy` budgets — cash/power/propellant floors |
+| Pituitary | hormone broadcast | market orders, tariffs, RFP bids |
+| Amygdala | fast threat path | scrub/RUD escalation, holds, debris override |
+| Hippocampus | memory consolidation | `stream.db`, state snapshots, receipts |
+
+The lymphatic system is fully anatomized in the same file — vessels
+(return legs/mass drivers), nodes (debris relays/sweeps), spleen
+(`scrap_assembly` salvage), thymus (HITL stand/RK4 twin), marrow
+(fabricators), tonsils (ingestor watch). Immune loop: **detect →
+isolate → repair → recycle → learn**.
+
 Latency model: **intra-planet economy = high-frequency (1 s control plane);
 inter-planet = low-frequency, light-delay bounded (Claude long-horizon planner).**
 A "diagnosis" event (site failure, commodity shortage, Earth loss) routes swarm

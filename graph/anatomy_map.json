@@ -1,11 +1,56 @@
 {
-  "version": 0,
+  "version": 1,
   "systems": {
     "brain": {
-      "function": "capital_coordination",
-      "civilization_analog": "finance/coordination capital",
-      "sim_expression": "highest-priority site, market hub",
-      "site_priority": 1
+      "function": "capital_coordination, deliberation, reflex, memory",
+      "civilization_analog": "finance/coordination capital — the London→NY pattern: the brain relocates itself under threat",
+      "site_priority": 1,
+      "note": "the brain is layered by timescale — cortex thinks (slow), cerebellum steers (fast), brainstem never stops",
+      "organs": {
+        "cerebrum": {
+          "biology": "prefrontal cortex — deliberation, planning, trade-offs",
+          "civilization_analog": "central bank, ministry of strategy",
+          "sim_expression": "swarm/planner.py — Claude dynamic workflow emitting ranked bootstrap/settlement plans; runs on light-delay timescales",
+          "site_priority": 1
+        },
+        "cerebellum": {
+          "biology": "fine motor coordination — smooths intentional movement",
+          "civilization_analog": "pilots, control engineers",
+          "sim_expression": "flight_sw/*.py step() controllers — ascent, docking, entry; 1 Hz corrections no planner could make",
+          "site_priority": 1
+        },
+        "brainstem": {
+          "biology": "autonomic reflexes — heartbeat and breath never pause for thought",
+          "civilization_analog": "infrastructure ops, SCADA",
+          "sim_expression": "the deterministic 1s control loop + ingestor daemon — runs unattended, keeps the body alive while the cortex sleeps",
+          "site_priority": 0
+        },
+        "hypothalamus": {
+          "biology": "homeostasis — holds internal state inside survivable bounds",
+          "civilization_analog": "treasury rules, reserve requirements",
+          "sim_expression": "set_policy budgets — cash reserve floor, power margins, propellant setpoints; refuses trades that break homeostasis",
+          "site_priority": 1
+        },
+        "pituitary": {
+          "biology": "master gland — broadcasts hormones that instruct distant organs",
+          "civilization_analog": "price signals, policy announcements",
+          "sim_expression": "market orders, pad tariffs, RFP bids — small signals that reorganize behavior across the whole body",
+          "site_priority": 2
+        },
+        "amygdala": {
+          "biology": "fast threat path — fires before the cortex finishes thinking",
+          "civilization_analog": "range safety, emergency shutdown",
+          "sim_expression": "scrub/RUD escalation — cancel_queued_command, weather holds, debris avoidance overrides the plan in-flight",
+          "site_priority": 0
+        },
+        "hippocampus": {
+          "biology": "consolidates short-term memory into durable record",
+          "civilization_analog": "archives, ledgers, audit trail",
+          "sim_expression": "ingestor stream.db + swarm/state snapshots + action_receipts — the body only learns from what it kept",
+          "site_priority": 0
+        }
+      },
+      "sim_expression": "highest-priority site, market hub + the layered control stack above"
     },
     "circulatory": {
       "function": "flow of capital, goods, people",
@@ -20,10 +65,56 @@
       "site_priority": 2
     },
     "lymphatic": {
-      "function": "immunity, repair, waste",
-      "civilization_analog": "FDIR, maintenance",
-      "sim_expression": "step_site() autonomy bound to every off-Earth asset",
-      "site_priority": 0
+      "function": "drainage, immunity, repair, salvage, material return",
+      "civilization_analog": "FDIR, maintenance, recycling, debris cleanup",
+      "site_priority": 0,
+      "note": "not a site — an ambient layer deployed WITH every asset; the body keeps ~10% of all fluid in lymph, we keep ~10% of capacity in cleanup/return flows",
+      "organs": {
+        "lymph_vessels": {
+          "biology": "one-way drainage network returning interstitial fluid to blood",
+          "civilization_analog": "salvage routes, scrap flows, material return corridors",
+          "sim_expression": "return/reentry launch_transit legs to Earth offtakes (rare_metals, zero_g goods); fire_mass_driver for bulk off-world drainage on airless bodies",
+          "site_priority": 1
+        },
+        "lymph_nodes": {
+          "biology": "filter stations spaced along vessels — sample fluid, catch pathogens",
+          "civilization_analog": "debris-tracking relays, sensor checkpoints, customs inspection",
+          "sim_expression": "relay assemblies + scan_surface sensor sweeps at valve/hub nodes; RFP 'LEO Debris-Tracking Relay' is literally a lymph-node contract",
+          "site_priority": 2
+        },
+        "spleen": {
+          "biology": "recycles dead cells back into raw material",
+          "civilization_analog": "salvage yards, ship-breaking coasts (Earth analog: Alang)",
+          "sim_expression": "scrap_assembly on idle/wrecked assets -> metals + structural_parts; wrecks at health <= 0.05 yield 0.35 * dry_mass metals",
+          "site_priority": 2
+        },
+        "thymus": {
+          "biology": "trains immune cells before release — self vs non-self education",
+          "civilization_analog": "test stands, proving grounds, type certification",
+          "sim_expression": "HITL $2k test-stand flight + local sim/rk4 twin — every flight_sw program gets 'educated' here before binding to a live vehicle",
+          "site_priority": 0
+        },
+        "bone_marrow": {
+          "biology": "produces immune cells and replacement tissue",
+          "civilization_analog": "fabricators, shipyards, parts manufacturing",
+          "sim_expression": "fabricator/shipyard nodes producing structural_parts + upload_site_autonomy/upload_flight_software programs",
+          "site_priority": 2
+        },
+        "tonsils": {
+          "biology": "sentinel tissue at every entry point — first tissue to meet pathogens",
+          "civilization_analog": "coast watch, early-warning radar, port inspectors",
+          "sim_expression": "WS ingestor + action_receipt/telemetry anomaly watch; the standing surveillance mucosa of the swarm",
+          "site_priority": 0
+        }
+      },
+      "immune_loop": [
+        "detect   — telemetry_pulse/receipt anomaly flagged by tonsils watch",
+        "isolate  — set_policy(enabled=false), cancel_queued_command, hold transfers",
+        "repair   — repair_assembly using co-located structural_parts",
+        "recycle  — scrap_assembly if health too low; material drains to spleen",
+        "learn    — bump flight_sw/step_site version, retest in thymus, rebind"
+      ],
+      "sim_expression": "step_site() autonomy bound to every off-Earth asset (mandatory) + the organs above"
     },
     "valve": {
       "function": "directional flow control",
@@ -37,9 +128,19 @@
     "inter_planet": "low_frequency_light_delay_bounded_planner"
   },
   "diagnosis_routing": {
-    "site_failure": "lymphatic",
+    "site_failure": "lymphatic.immune_loop",
+    "telemetry_anomaly": "lymphatic.tonsils",
+    "debris_threat": "lymphatic.lymph_nodes",
+    "wreck_or_dead_asset": "lymphatic.spleen",
+    "unproven_software": "lymphatic.thymus",
+    "material_return_needed": "lymphatic.lymph_vessels",
     "commodity_shortage": "circulatory",
     "power_deficit": "respiratory",
-    "earth_loss": "full_bootstrap_plan"
+    "strategy_stale": "brain.cerebrum",
+    "coordination_fault": "brain.cerebellum",
+    "homeostasis_breach": "brain.hypothalamus",
+    "threat_detected": "brain.amygdala",
+    "history_gap": "brain.hippocampus",
+    "earth_loss": "brain.cerebrum -> full_bootstrap_plan"
   }
 }
