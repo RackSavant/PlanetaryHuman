@@ -5,8 +5,6 @@ def step(telem, mem):
     if mem.get("init") == None:
         mem["init"] = 1
         mem["seco"] = 0
-        mem["sep_done"] = 0
-        mem["stage_seen"] = telem.get("stage_idx", 0)
 
     if mem["seco"] == 1:
         return {"throttle": 0.0}
@@ -16,24 +14,16 @@ def step(telem, mem):
     R = telem["body_radius_m"]
     vr = telem["v_radial_ms"]
     vt = telem["v_tangential_ms"]
-    vra = telem.get("v_rel_tangential_ms", vt)
     q = telem.get("dyn_pressure_pa", 0.0)
     qlim = telem.get("max_q_limit_pa", 52000.0)
-    alt = telem.get("alt_m", r - R)
     tgt = telem.get("target_alt_m", 400000.0)
     min_peri = 145000.0
 
     out = {"throttle": 1.0, "pitch_deg": 90.0}
 
-    stage = telem.get("stage_idx", 0)
-    fuel = telem.get("stage_fuel_t", 0.0)
-    if stage == mem["stage_seen"] and fuel < 0.5 and stage == 0:
+    if telem.get("stage_idx", 0) == 0 and telem.get("stage_fuel_t", 0.0) < 0.5:
         out["stage_sep"] = True
         return out
-    if stage != mem["stage_seen"]:
-        mem["stage_seen"] = stage
-        mem["sep_done"] = 1
-
     if telem.get("fairing_attached", 0) == 1 and q < 500.0:
         out["fairing_jettison"] = True
 
@@ -60,23 +50,26 @@ def step(telem, mem):
         if out["throttle"] < 0.32:
             out["throttle"] = 0.32
 
+    # velocity-scheduled pitch: slight kick at liftoff, horizontal as
+    # v_t approaches target orbital speed
+    v_des = math.sqrt(mu / (R + tgt)) * 1.02
+    p = 90.0 * (1.0 - vt / v_des)
+
     if apo >= 0.98 * tgt:
-        out["pitch_deg"] = 0.0
-        if vt * vt * r / mu >= 0.999:
-            out["pitch_deg"] = 0.0
-        return out
+        # apogee reached — burn horizontal to raise periapsis
+        p = 0.0
+        if vr < -50.0:
+            p = -5.0
+    else:
+        # loft bias while flight path still steep
+        fpa = math.degrees(math.atan2(vr, vt))
+        bias = fpa * 0.15
+        if bias > 8.0:
+            bias = 8.0
+        if bias < 0.0:
+            bias = 0.0
+        p = p + bias
 
-    if alt < 1500.0 and telem.get("t", 0.0) < 12.0:
-        out["pitch_deg"] = 90.0
-        return out
-
-    vat = vra
-    if vat < 1.0:
-        vat = 1.0
-    fpa = math.degrees(math.atan2(vr, vat))
-    p = fpa + 3.0
-    if stage >= 1:
-        p = fpa + 1.5
     if p > 90.0:
         p = 90.0
     if p < -10.0:

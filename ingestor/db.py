@@ -42,7 +42,7 @@ class Store:
 
     def get_meta(self, key: str, default=None):
         row = self.db.execute("SELECT value FROM meta WHERE key=?", (key,)).fetchone()
-        return row[0] if row else default
+        return json.loads(row[0]) if row else default
 
     def set_meta(self, key: str, value) -> None:
         self.db.execute(

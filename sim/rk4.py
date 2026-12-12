@@ -251,26 +251,25 @@ def run_flight(step_fn, bp, body=EARTH, lat_deg=28.57, target_alt_m=400_000.0,
                           "peri_m": peri, "e": e}
                 break
 
+        # PH-1 fix: freeze veh.mass across all four derivative evals so
+        # k1..k4 describe one consistent trajectory; apply a single
+        # RK4-weighted propellant/mass decrement afterward.
         k1 = deriv(st, veh, body, env)
-        s2 = tuple(st[i] + 0.5 * dt * k1[i] for i in range(4)) + \
-            (veh.mass,)
-        veh_mass_save = veh.mass
-        veh.mass += 0.5 * dt * k1[4]
-        k2 = deriv(s2[:4], veh, body, env)
-        s3 = tuple(st[i] + 0.5 * dt * k2[i] for i in range(4)) + \
-            (veh.mass,)
-        veh.mass = veh_mass_save + 0.5 * dt * k2[4]
-        k3 = deriv(s3[:4], veh, body, env)
-        s4 = tuple(st[i] + dt * k3[i] for i in range(4)) + (veh.mass,)
-        veh.mass = veh_mass_save + dt * k3[4]
-        k4 = deriv(s4[:4], veh, body, env)
-        st = tuple(st[i] + dt * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]) / 6.0
-                   for i in range(4))
-        veh.mass = veh_mass_save + dt * (k1[4] + 2 * k2[4] + 2 * k3[4]
-                                         + k4[4]) / 6.0
+        s2 = tuple(st[i] + 0.5 * dt * k1[i] for i in range(4))
+        k2 = deriv(s2, veh, body, env)
+        s3 = tuple(st[i] + 0.5 * dt * k2[i] for i in range(4))
+        k3 = deriv(s3, veh, body, env)
+        s4 = tuple(st[i] + dt * k3[i] for i in range(4))
+        k4 = deriv(s4, veh, body, env)
+
+        def w(i):
+            return dt * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]) / 6.0
+
+        st = tuple(st[i] + w(i) for i in range(4))
+        burn_kg = -w(4)  # mdot stage element is negative
         veh.prop[veh.stage_idx] = max(
-            0.0, veh.prop[veh.stage_idx]
-            - dt * (k1[4] + 2 * k2[4] + 2 * k3[4] + k4[4]) / 6.0 / -1000.0)
+            0.0, veh.prop[veh.stage_idx] - burn_kg / 1000.0)
+        veh.mass = max(1.0, veh.mass - burn_kg)
         if collect:
             telem_out.append(telem)
         t += dt

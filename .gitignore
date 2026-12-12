@@ -1,6 +1,10 @@
 .env
 .mcp.json
 *.sqlite*
+*.db
+*.db-wal
+*.db-shm
+swarm/state/
 spacerace-docs/
 __pycache__/
 *.pyc
