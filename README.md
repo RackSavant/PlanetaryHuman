@@ -14,6 +14,31 @@ London's trade edges, London's rebuild priority.
 
 ---
 
+## TODO
+
+**Before kickoff**
+- [ ] Join Discord: https://discord.gg/kqV6GRUrue
+- [ ] Verify `claude` CLI responds (sign-in + hackathon credit live)
+- [ ] Add Anudeep as repo collaborator (Settings → Collaborators → `AnudeepGumpula`)
+- [ ] `cd PlanetaryHuman && source .venv/bin/activate` — Python 3.11 + deps ready
+
+**At 10:30 (credentials)**
+- [ ] Pull `SPACERACE_API_URL` + `EVENT_PASSCODE` (or pre-allocated `sr-` token) from Discord → `.env`
+- [ ] `POST /v1/register` → `GET /v1/company/whoami` green → share token w/ partner (Discord DM)
+- [ ] `claude mcp add --transport http spacerace $SPACERACE_API_URL/mcp -H "Authorization: Bearer $SPACERACE_API_TOKEN"`
+- [ ] `curl -fsSL "$SPACERACE_API_URL/sdk/quickstart.sh" | sh` → `spacerace-docs/`
+- [ ] Pull `/v1/catalog` → `graph/`
+
+**Build gates**
+- [ ] Ingestor persisting all 9 packet kinds to SQLite WAL
+- [ ] RK4 local ascent sim flying `bp_starter_lifter_mk1`
+- [ ] `ascent_v1`: lint OK + 50 dispersion seeds + 1× HITL ($2,000)
+- [ ] Fuel + launch → first LEO (unlocks $2.5M credit)
+- [ ] Analog matcher → first named off-world site → `bind_site_autonomy` (FDIR required)
+- [ ] 2:45 freeze → export graph for judges → 3:00 submissions close
+
+---
+
 ## The Idea
 
 Civilization is an anatomy. Cities are organs, trade routes are arteries,
@@ -181,6 +206,47 @@ Design rules:
 - **Ingestor before spend** — server ring drops packets after 16 ticks.
 - **Local sweeps before HITL** — `python3 tools/lint_vm.py flight_sw/<prog>.py step` → `OK`, then 50 dispersion seeds, then the $2,000 stand.
 - **Graph is JSON + `networkx`** — committed seed data, reviewable diffs, zero infra.
+
+---
+
+## Action Reference (48 actions)
+
+All via `POST /v1/company/actions` with an `idempotency_key`. Grouped by when we need them.
+
+### Phase 1 — First orbit (only these before ~12:30)
+
+| Order | Action | Purpose |
+|---|---|---|
+| 1 | `spot_trade` | Buy 415 LOX / 91 LCH4 / 16 LH2 on `earth` node |
+| 2 | `refuel_assembly` | Fill `asm_starter_lifter_1` tanks (lox/lch4/lh2 fields) |
+| 3 | `upload_flight_software` | Compile `ascent_v1` (`step(telem,mem)`, phase `ascent`, ≤24,576 B) |
+| 4 | `bind_flight_software` | Attach program to the assembly's `ascent` phase |
+| 5 | `launch_transit` | `destination_node: leo_return` + `launch_azimuth_deg` in corridor |
+
+### Phase 2 — The anatomy comes alive
+
+| System | Actions |
+|---|---|
+| Lungs / respiratory (ISRU, power) | `set_policy` (recipe/extract_target), `build_assembly` + `use_local_fabrication` |
+| Lymphatic / FDIR | `upload_site_autonomy` + `bind_site_autonomy` — `step_site()`, **required on every off-Earth asset** or it dies in the first lunar night |
+| Circulatory (trade routes) | `post_market_order`, `launch_transit` + `cargo`/`tof_hours`, `fire_mass_driver` (cheap bulk, airless bodies only), `earth_surface_transfer` |
+| Brain (capital) | `draw_credit`/`repay_credit`, `submit_rfp_bid` (reverse-auction RFPs = revenue), spot exports |
+
+### Phase 3 — Multi-planet industry (if time)
+
+- `build_earth_pad` ($650k, 12 ticks; `set_earth_pad_tariff` to monetize slots/dish)
+- `design_parametric_vehicle` / `register_blueprint` — custom lifters past the starter
+- `dock_assemblies`, `commission_shipyard_build` — orbital construction
+- `scan_surface_swathe` → `recon_geoscan` packets — **real terrain data for the analog matcher**
+- `set_utility_tariff`, `publish_service_listing`, `propose_consortium`, `claim_consortium_leg` — P2P revenue; rivals buy our depot fuel/power/relay
+- `transfer_propellant` / `transfer_cargo` / `transfer_power` / `set_trusted_peers` — consortium logistics
+- `send_comms` — public broadcast or private `dm_received`
+
+### Notes
+
+- `cancel_queued_command` exists because off-Earth commands are store-and-forward until AOS uplink — real light lag, matching our latency model.
+- Hard caps: 80 blueprints / 48 flight programs / 32 site-autonomy programs → `delete_*` actions free slots.
+- `launch_transit` is the Swiss-army action: Earth pads need `launch_azimuth_deg`; orbital/inter-body departures need explicit `tof_hours` (Lambert cookbook).
 
 ---
 
