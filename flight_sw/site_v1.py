@@ -37,12 +37,17 @@ def step_site(telem, mem):
     if telem.get("sel_latched", False):
         out["avionics_power_cycle"] = True
 
-    # housekeeping — enabled, auto-repair on, conservative duty cycle,
-    # shed load if battery critically low
+    # housekeeping — enabled, auto-repair on, thermal-aware duty cycle.
+    # bus_temp >395K = avionics meltdown; shed load as we approach it.
+    # (thermal runaway killed sps_1 at 808K and lifter_2 at 516K)
     out["enabled"] = True
     out["auto_repair"] = True
-    if telem.get("battery_pct", 1.0) < 0.2:
+    bus = telem.get("bus_temp_k", 300.0)
+    if bus > 360.0 or telem.get("battery_pct", 1.0) < 0.2:
         out["duty_cycle"] = 0.0
+        out["enabled"] = bus <= 395.0
+    elif bus > 330.0:
+        out["duty_cycle"] = 0.25
     else:
         out["duty_cycle"] = 0.5
 
