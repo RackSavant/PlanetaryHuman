@@ -1,0 +1,8 @@
+.env
+.mcp.json
+*.sqlite*
+spacerace-docs/
+__pycache__/
+*.pyc
+.venv/
+.DS_Store

@@ -1,0 +1,75 @@
+{
+  "version": 0,
+  "nodes": [
+    {
+      "id": "london",
+      "kind": "settlement",
+      "features": {
+        "coastal": true,
+        "landform": "peninsula",
+        "water_adjacent": true,
+        "lat_deg": 51.5,
+        "terrain": "lowland"
+      },
+      "anatomy": {
+        "system": "circulatory",
+        "organ_role": "brain",
+        "function": "capital_coordination"
+      },
+      "roles": ["capital", "finance", "port"],
+      "needs": ["food", "metals", "propellant_feedstock"],
+      "priority": 1
+    },
+    {
+      "id": "portsmouth",
+      "kind": "settlement",
+      "features": {
+        "coastal": true,
+        "landform": "harbor",
+        "water_adjacent": true,
+        "lat_deg": 50.8,
+        "terrain": "lowland"
+      },
+      "anatomy": {
+        "system": "circulatory",
+        "organ_role": "valve",
+        "function": "maritime_logistics"
+      },
+      "roles": ["port", "shipbuilding"],
+      "needs": ["timber", "metals", "labor"],
+      "priority": 2
+    },
+    {
+      "id": "new_york",
+      "kind": "settlement",
+      "features": {
+        "coastal": true,
+        "landform": "estuary",
+        "water_adjacent": true,
+        "lat_deg": 40.7,
+        "terrain": "lowland"
+      },
+      "anatomy": {
+        "system": "circulatory",
+        "organ_role": "brain",
+        "function": "capital_coordination"
+      },
+      "roles": ["finance", "port"],
+      "needs": ["food", "labor", "goods"],
+      "priority": 1
+    }
+  ],
+  "edges": [
+    {
+      "from": "portsmouth",
+      "to": "london",
+      "flows": [{ "t": 1750, "commodity": "goods", "volume": 1.0 }]
+    },
+    {
+      "from": "london",
+      "to": "new_york",
+      "flows": [{ "t": 1940, "commodity": "capital", "volume": 1.0 }],
+      "note": "capital de-risked across the Atlantic ahead of invasion threat — the resilience pattern we replay planet-scale"
+    }
+  ]
+}
