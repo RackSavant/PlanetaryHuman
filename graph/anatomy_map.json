@@ -1,0 +1,45 @@
+{
+  "version": 0,
+  "systems": {
+    "brain": {
+      "function": "capital_coordination",
+      "civilization_analog": "finance/coordination capital",
+      "sim_expression": "highest-priority site, market hub",
+      "site_priority": 1
+    },
+    "circulatory": {
+      "function": "flow of capital, goods, people",
+      "civilization_analog": "trade routes, logistics",
+      "sim_expression": "graph edges -> inter-node transfers, market orders",
+      "site_priority": 2
+    },
+    "respiratory": {
+      "function": "energy and atmosphere exchange",
+      "civilization_analog": "power, propellant, life support",
+      "sim_expression": "ISRU recipes, solar/power sites, set_policy(extract_target)",
+      "site_priority": 2
+    },
+    "lymphatic": {
+      "function": "immunity, repair, waste",
+      "civilization_analog": "FDIR, maintenance",
+      "sim_expression": "step_site() autonomy bound to every off-Earth asset",
+      "site_priority": 0
+    },
+    "valve": {
+      "function": "directional flow control",
+      "civilization_analog": "port, gateway",
+      "sim_expression": "landing pad, depot, relay tariffs",
+      "site_priority": 3
+    }
+  },
+  "latency_model": {
+    "intra_planet": "high_frequency_1s_control_loop",
+    "inter_planet": "low_frequency_light_delay_bounded_planner"
+  },
+  "diagnosis_routing": {
+    "site_failure": "lymphatic",
+    "commodity_shortage": "circulatory",
+    "power_deficit": "respiratory",
+    "earth_loss": "full_bootstrap_plan"
+  }
+}
