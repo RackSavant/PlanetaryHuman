@@ -272,6 +272,7 @@ Launch checklist:
 ## Changes & Fixes Log
 
 Newest on top. Format: `HH:MM · author · change · why · sha`
+Tracked issues live in `tickets/` (Jira-style, `PH-N.md`).
 
 ```
 <HH:MM> · <name> · <change> · <reason> · <sha>
